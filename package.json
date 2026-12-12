@@ -1,0 +1,10 @@
+{
+  "name": "nodejs-calculator",
+  "version": "1.0.0",
+  "description": "My first Node.js calculator",
+  "main": "calculator.js",
+  "scripts": {
+    "start": "node calculator.js",
+    "test": "node test.js"
+  }
+}

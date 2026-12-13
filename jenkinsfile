@@ -1,10 +1,33 @@
-stage('Deploy') {
-    steps {
-        echo 'Deploying NodeJS Calculator'
-        sh '''
-            mkdir -p deployment
-            cp calculator.js package.json deployment/
-            echo "Deployment completed"
-        '''
+pipeline {
+    agent any
+
+    stages {
+
+        stage('Git Checkout') {
+            steps {
+                echo 'Git Checkout'
+            }
+        }
+
+        stage('Check Node Version') {
+            steps {
+                sh 'node -v'
+            }
+        }
+
+        stage('Build') {
+            steps {
+                echo 'Building Calculator'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                sh 'node test.js'
+            }
+        }
+
+        // ADD DEPLOY STAGE HERE
+
     }
 }

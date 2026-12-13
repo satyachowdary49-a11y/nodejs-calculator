@@ -5,29 +5,50 @@ pipeline {
 
         stage('Git Checkout') {
             steps {
-                echo 'Git Checkout'
+                echo 'Checking out source code'
             }
         }
 
         stage('Check Node Version') {
             steps {
                 sh 'node -v'
+                sh 'npm -v'
             }
         }
 
         stage('Build') {
             steps {
-                echo 'Building Calculator'
+                echo 'Building NodeJS Calculator'
+                sh 'npm install'
             }
         }
 
         stage('Test') {
             steps {
+                echo 'Running Calculator Tests'
                 sh 'node test.js'
             }
         }
 
-        // ADD DEPLOY STAGE HERE
+        stage('Deploy') {
+            steps {
+                echo 'Deploying Calculator'
+                sh '''
+                    mkdir -p deployment
+                    cp calculator.js package.json deployment/
+                    echo "Deployment Completed Successfully"
+                '''
+            }
+        }
+    }
 
+    post {
+        success {
+            echo 'CI/CD Pipeline Successful!'
+        }
+
+        failure {
+            echo 'CI/CD Pipeline Failed!'
+        }
     }
 }

@@ -1,4 +1,3 @@
-
 pipeline {
     agent any
 
@@ -6,24 +5,30 @@ pipeline {
 
         stage('Git Checkout') {
             steps {
-                echo 'Checking out source code'
-
-                git branch: 'main',
-                    url: 'https://github.com/satyachowdary49-a11y/nodejs-calculator.git'
+                echo 'Downloading source code from GitHub'
+                checkout scm
             }
         }
 
         stage('Check Node Version') {
             steps {
+                echo 'Checking Node.js version'
                 sh 'node -v'
                 sh 'npm -v'
             }
         }
 
+        stage('Install Dependencies') {
+            steps {
+                echo 'Installing dependencies'
+                sh 'npm install'
+            }
+        }
+
         stage('Build') {
             steps {
-                echo 'Building NodeJS Calculator'
-                sh 'npm install'
+                echo 'Building Node.js Calculator'
+                sh 'echo Build Completed Successfully'
             }
         }
 
@@ -36,19 +41,16 @@ pipeline {
 
         stage('Deploy') {
             steps {
-                echo 'Deploying Calculator Application'
+                echo 'Starting Deployment'
 
                 sh '''
-                    rm -rf deployment
                     mkdir -p deployment
-
-                    cp calculator.js package.json deployment/
-
-                    if [ -f package-lock.json ]; then
-                        cp package-lock.json deployment/
-                    fi
+                    cp calculator.js deployment/
+                    cp package.json deployment/
+                    cp test.js deployment/
 
                     echo "Deployment Completed Successfully"
+
                     ls -l deployment/
                 '''
             }
@@ -57,15 +59,15 @@ pipeline {
 
     post {
         success {
-            echo 'CI/CD Pipeline Successful!'
+            echo 'All Pipeline Stages Completed Successfully!'
         }
 
         failure {
-            echo 'CI/CD Pipeline Failed!'
+            echo 'Pipeline Failed. Check Console Output.'
         }
 
         always {
-            echo 'Pipeline Execution Completed'
+            echo 'Jenkins Pipeline Execution Finished'
         }
     }
 }

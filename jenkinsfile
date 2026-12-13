@@ -1,0 +1,10 @@
+stage('Deploy') {
+    steps {
+        echo 'Deploying NodeJS Calculator'
+        sh '''
+            mkdir -p deployment
+            cp calculator.js package.json deployment/
+            echo "Deployment completed"
+        '''
+    }
+}

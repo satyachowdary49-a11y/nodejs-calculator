@@ -2,16 +2,9 @@ pipeline {
     agent any
 
     stages {
-        stage('Git Checkout') {
+        stage('Checkout') {
             steps {
                 checkout scm
-            }
-        }
-
-        stage('Node Version') {
-            steps {
-                sh 'node -v'
-                sh 'npm -v'
             }
         }
 
@@ -38,19 +31,10 @@ pipeline {
                 sh '''
                     mkdir -p /opt/nodejs-calculator
                     cp calculator.js package.json test.js /opt/nodejs-calculator/
-                    chown -R jenkins:jenkins /opt/nodejs-calculator
-                    echo "Deployment completed"
+                    echo "Deployment successful"
                 '''
             }
         }
     }
-
-    post {
-        success {
-            echo 'Pipeline completed successfully'
-        }
-        failure {
-            echo 'Pipeline failed'
-        }
-    }
 }
+            

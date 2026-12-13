@@ -1,33 +1,29 @@
+
 pipeline {
     agent any
 
     stages {
+
         stage('Git Checkout') {
             steps {
-                echo 'Downloading source code from GitHub'
-                checkout scm
+                echo 'Checking out source code'
+
+                git branch: 'main',
+                    url: 'https://github.com/satyachowdary49-a11y/nodejs-calculator.git'
             }
         }
 
         stage('Check Node Version') {
             steps {
-                echo 'Checking Node.js version'
                 sh 'node -v'
                 sh 'npm -v'
             }
         }
 
-        stage('Install Dependencies') {
-            steps {
-                echo 'Installing dependencies'
-                sh 'npm install'
-            }
-        }
-
         stage('Build') {
             steps {
-                echo 'Building Node.js Calculator'
-                sh 'echo Build Completed Successfully'
+                echo 'Building NodeJS Calculator'
+                sh 'npm install'
             }
         }
 
@@ -40,20 +36,20 @@ pipeline {
 
         stage('Deploy') {
             steps {
-                echo 'Starting Deployment'
-                sh '''
-                    mkdir -p deployment
-                    cp calculator.js deployment/
-                    cp package.json deployment/
-                    cp test.js deployment/
+                echo 'Deploying Calculator Application'
 
-                    # Stop any previous running node process & start in background
-                    pkill -f "node calculator.js" || true
-                    cd deployment
-                    JENKINS_NODE_COOKIE=dontKillMe nohup node calculator.js > app.log 2>&1 &
+                sh '''
+                    rm -rf deployment
+                    mkdir -p deployment
+
+                    cp calculator.js package.json deployment/
+
+                    if [ -f package-lock.json ]; then
+                        cp package-lock.json deployment/
+                    fi
 
                     echo "Deployment Completed Successfully"
-                    ls -l
+                    ls -l deployment/
                 '''
             }
         }
@@ -61,14 +57,16 @@ pipeline {
 
     post {
         success {
-            echo 'All Pipeline Stages Completed Successfully!'
+            echo 'CI/CD Pipeline Successful!'
         }
+
         failure {
-            echo 'Pipeline Failed. Check Console Output.'
+            echo 'CI/CD Pipeline Failed!'
         }
+
         always {
-            echo 'Jenkins Pipeline Execution Finished'
+            echo 'Pipeline Execution Completed'
         }
     }
 }
-           
+

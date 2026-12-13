@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -6,6 +7,9 @@ pipeline {
         stage('Git Checkout') {
             steps {
                 echo 'Checking out source code'
+
+                git branch: 'main',
+                    url: 'https://github.com/satyachowdary49-a11y/nodejs-calculator.git'
             }
         }
 
@@ -32,25 +36,24 @@ pipeline {
 
         stage('Deploy') {
             steps {
-                echo 'Deploying Calculator'
+                echo 'Deploying Calculator Application'
+
                 sh '''
+                    rm -rf deployment
                     mkdir -p deployment
+
                     cp calculator.js package.json deployment/
+
+                    if [ -f package-lock.json ]; then
+                        cp package-lock.json deployment/
+                    fi
+
                     echo "Deployment Completed Successfully"
+                    ls -l deployment/
                 '''
             }
         }
     }
-stage('Deploy') {
-    steps {
-        echo 'Deploying Calculator'
-        sh '''
-            mkdir -p deployment
-            cp calculator.js package.json deployment/
-            echo "Deployment Completed Successfully"
-        '''
-    }
-}
 
     post {
         success {
@@ -60,5 +63,10 @@ stage('Deploy') {
         failure {
             echo 'CI/CD Pipeline Failed!'
         }
+
+        always {
+            echo 'Pipeline Execution Completed'
+        }
     }
 }
+

@@ -41,6 +41,16 @@ pipeline {
             }
         }
     }
+stage('Deploy') {
+    steps {
+        echo 'Deploying Calculator'
+        sh '''
+            mkdir -p deployment
+            cp calculator.js package.json deployment/
+            echo "Deployment Completed Successfully"
+        '''
+    }
+}
 
     post {
         success {
